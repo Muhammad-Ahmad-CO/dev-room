@@ -28,6 +28,12 @@
   #controls button { background:rgba(13,15,28,.85); color:#e8ecff; border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:9px 16px; min-height:38px; font-size:13px; letter-spacing:.5px; cursor:pointer; backdrop-filter:blur(8px); transition:border-color .2s, background .2s; }
   #controls button:hover { border-color:#ff2d78; color:#fff; }
   #controls button.active { background:#ff2d78; border-color:#ff2d78; color:#fff; }
+  #controls button.lite-on { background:#1d7a4f; border-color:#1d7a4f; color:#fff; }
+  /* Lite-mode model streaming progress (top-right pill) + auto-fallback notice */
+  #loadProgress { position:fixed; top:16px; right:18px; z-index:10; background:rgba(13,15,28,.85); color:#c3c9de; border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:7px 14px; font-size:12px; letter-spacing:.5px; backdrop-filter:blur(8px); transition:opacity .6s; pointer-events:none; }
+  #loadProgress[hidden] { display:none; }
+  #liteNotice { position:fixed; top:84px; left:50%; transform:translateX(-50%); z-index:20; background:rgba(13,15,28,.94); color:#fff; border:1px solid #ff2d78; border-radius:10px; padding:10px 18px; font-size:13.5px; letter-spacing:.4px; box-shadow:0 10px 34px rgba(0,0,0,.55); transition:opacity .6s; text-align:center; max-width:calc(100vw - 32px); }
+  #liteNotice[hidden] { display:none; }
   #loading { position:fixed; inset:0; background:radial-gradient(120% 90% at 50% 110%, #1b1030 0%, #0a0a16 55%, #05050a 100%); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; z-index:60; transition:opacity .6s; text-align:center; padding:20px; font-family:'Segoe UI', system-ui, sans-serif; }
   #loading .lmark { font-size:30px; font-weight:800; letter-spacing:3px; }
   #loading .lmark span { color:#ff2d78; }
@@ -889,8 +895,11 @@
   <button id="pcBtn">Open PC</button>
   <button id="linuxBtn">Linux PC</button>
   <button id="dashBtn">Dashboard</button>
+  <button id="qualityBtn">Quality: High</button>
   <button id="creditsBtn">Credits</button>
 </div>
+<div id="loadProgress" hidden></div>
+<div id="liteNotice" hidden>Lite mode on — aapka laptop halka chalega</div>
 
 
 <!-- ================= CREDITS PANEL ================= -->
@@ -1401,12 +1410,37 @@ var errbox = document.getElementById('errbox');
 function showErr(msg){ errbox.style.display='block'; errbox.textContent = 'Something went wrong:\n' + msg; var l=document.getElementById('loading'); if(l) l.remove(); }
 window.addEventListener('error', function(e){ showErr(e.message || 'unknown error'); });
 
+/* ---------- QUALITY MODE (High / Lite) ----------
+   Resolved BEFORE the renderer exists, because antialias, pixel ratio
+   and shadow maps are creation-time choices. Priority: the ?quality=
+   URL param wins, then the saved choice (localStorage 'roomQuality'),
+   then High. A choice made with the HUD Quality button — or typed as
+   a URL param — counts as MANUAL ('roomQualityManual'): the FPS
+   auto-fallback below never overrides a manual High. Lite changes:
+   antialias OFF, pixelRatio 1, shadow maps OFF, texture anisotropy 1,
+   no bloom composer, no PMREM environment pass, and GLB models load
+   in stages (see the loader queue further down). */
+var LITE = false, QUALITY_MANUAL = false;
+try {
+  var qParam = new URLSearchParams(window.location.search).get('quality');
+  var qSaved = null;
+  try { qSaved = localStorage.getItem('roomQuality'); QUALITY_MANUAL = localStorage.getItem('roomQualityManual') === '1'; } catch(e) { /* storage blocked: session-only choice */ }
+  if (qParam === 'lite' || qParam === 'high'){
+    QUALITY_MANUAL = true;
+    try { localStorage.setItem('roomQuality', qParam); localStorage.setItem('roomQualityManual', '1'); } catch(e) {}
+    LITE = qParam === 'lite';
+  } else {
+    LITE = qSaved === 'lite';
+  }
+} catch(e) { LITE = false; }
+window.__LITE = LITE;
+
 /* ---------- renderer / scene / camera ---------- */
 var app = document.getElementById('app');
-var renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+var renderer = new THREE.WebGLRenderer({ antialias: !LITE, powerPreference:'high-performance' });
+renderer.setPixelRatio(LITE ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !LITE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.18;
@@ -1422,6 +1456,7 @@ scene.fog = new THREE.FogExp2(0x060818, 0.0065);
 var envPending = true;
 function buildEnvironment(){
   if (!envPending) return; envPending = false;
+  if (LITE) return; /* Lite: no PMREM environment pass — integrated GPUs pay seconds for it */
   if (softwareGL || qTier >= 2) return; /* PMREM readbacks stall weak GPUs for seconds */
   try {
     var pmrem = new THREE.PMREMGenerator(renderer);
@@ -1447,13 +1482,15 @@ controls.autoRotateSpeed = 0.45;
 
 /* ---------- post-processing: subtle bloom ---------- */
 var composer = null, bloomPass = null;
-try {
-  composer = new THREE.EffectComposer(renderer);
-  composer.addPass(new THREE.RenderPass(scene, camera));
-  bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.5, 0.5, 0.72);
-  composer.addPass(bloomPass);
-  composer.addPass(new THREE.OutputPass());
-} catch(e) { composer = null; }
+if (!LITE){ /* Lite: bloom / post-processing OFF — direct renderer.render only */
+  try {
+    composer = new THREE.EffectComposer(renderer);
+    composer.addPass(new THREE.RenderPass(scene, camera));
+    bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.5, 0.5, 0.72);
+    composer.addPass(bloomPass);
+    composer.addPass(new THREE.OutputPass());
+  } catch(e) { composer = null; }
+}
 
 /* software GL (SwiftShader / llvmpipe — VMs, old laptops, headless browsers)
    cannot push bloom + full-res shadows; start light there so the page stays
@@ -1477,7 +1514,7 @@ function canvasTex(w, h, draw, repeat){
   draw(c.getContext('2d'), w, h);
   var t = new THREE.CanvasTexture(c);
   if ('colorSpace' in t && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = LITE ? 1 : 8; /* Lite: anisotropy 1 — no extra texture sampling cost */
   if (repeat){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
   return t;
 }
@@ -5620,6 +5657,32 @@ spinBtn.addEventListener('click', function(){
   controls.autoRotate = !controls.autoRotate;
   spinBtn.textContent = controls.autoRotate?'Auto-spin: On':'Auto-spin: Off';
 });
+/* Quality switch: saves the pick as a MANUAL choice, then reloads with
+   ?quality= so the renderer is rebuilt with the right settings from
+   boot (antialias / shadows / pixel ratio cannot change live) */
+var qualityBtn = document.getElementById('qualityBtn');
+if (qualityBtn){
+  qualityBtn.textContent = LITE ? 'Quality: Lite' : 'Quality: High';
+  qualityBtn.classList.toggle('lite-on', LITE);
+  qualityBtn.addEventListener('click', function(){
+    var target = LITE ? 'high' : 'lite';
+    try { localStorage.setItem('roomQuality', target); localStorage.setItem('roomQualityManual', '1'); } catch(e) {}
+    var uq = new URLSearchParams(window.location.search);
+    uq.set('quality', target);
+    window.location.search = uq.toString();
+  });
+}
+/* arrived here via the FPS auto-fallback? say so, once */
+try {
+  if (LITE && localStorage.getItem('roomLiteNotice') === '1'){
+    localStorage.removeItem('roomLiteNotice');
+    var liteNoticeEl = document.getElementById('liteNotice');
+    if (liteNoticeEl){
+      liteNoticeEl.hidden = false;
+      setTimeout(function(){ liteNoticeEl.style.opacity = '0'; setTimeout(function(){ liteNoticeEl.hidden = true; }, 650); }, 5200);
+    }
+  }
+} catch(e) { /* storage blocked: no notice, Lite still applies */ }
 /* click the PC itself (either monitor, the laptop, or the tower) to open
    its Windows 7 desktop — a plain click only, drags still orbit */
 var pcRay = new THREE.Raycaster(), pcPtr = new THREE.Vector2(), pcDown = null;
@@ -5678,6 +5741,27 @@ var tmpCol = new THREE.Color();
 /* adaptive quality: if frames stay slow (weak / software GPU), step the
    render cost down so the main thread always stays responsive */
 var qTier = 0, qWin = 0, qSlow = 0, lastRenderT = 0;
+/* FPS auto-fallback watch: counts real frames over the first ~5 s of
+   animation in High mode. Skipped on software renderers (VMs / capture
+   tools — not the user's laptop) and never armed in Lite itself. */
+var fpsWatch = (!LITE && !softwareGL) ? { t0: 0, frames: 0, done: false } : null;
+function fpsFallbackCheck(){
+  if (!fpsWatch || fpsWatch.done) return;
+  var fwNow = performance.now();
+  if (!fpsWatch.t0){ fpsWatch.t0 = fwNow; fpsWatch.frames = 0; return; } /* the 5 s clock starts on the first real frame, not at script eval — construction time must not count against the average */
+  fpsWatch.frames++;
+  if (fwNow - fpsWatch.t0 < 5000) return;
+  fpsWatch.done = true;
+  var avgFps = fpsWatch.frames / ((fwNow - fpsWatch.t0) / 1000);
+  if (avgFps >= 20 || QUALITY_MANUAL || document.hidden) return; /* a manual High is never overridden */
+  try {
+    localStorage.setItem('roomQuality', 'lite');
+    localStorage.setItem('roomLiteNotice', '1');
+  } catch(e) {}
+  var uq = new URLSearchParams(window.location.search);
+  uq.set('quality', 'lite');
+  window.location.search = uq.toString();
+}
 function applyTier(t){
   if (t === 1){ renderer.setPixelRatio(softwareGL ? 0.5 : 1); if (composer){ composer.setPixelRatio(1); composer.setSize(window.innerWidth, window.innerHeight); } }
   else if (t === 2){ composer = null; }              /* direct render, no bloom pass */
@@ -5720,6 +5804,7 @@ function animate(){
     var rawDt = nowS - lastNow;
     var dt = Math.min(rawDt, 0.05); lastNow = nowS; elapsed += dt;
     govern(rawDt);
+    fpsFallbackCheck();
     if (bootLight){
       bootFrames++; bootTime += rawDt;
       if (bootFrames === (softwareGL ? 1 : 3)){
@@ -5729,9 +5814,11 @@ function animate(){
       if (bootFrames >= 25){
         if (bootTime / bootFrames < 0.055 && qTier < 3){
           bootLight = false;
-          for (var blu = 0; blu < bootShadowLights.length; blu++) bootShadowLights[blu].castShadow = true;
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-          if (composer){ composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25)); composer.setSize(window.innerWidth, window.innerHeight); }
+          if (!LITE){ /* Lite never upgrades: shadows stay off, pixel ratio stays 1, no composer */
+            for (var blu = 0; blu < bootShadowLights.length; blu++) bootShadowLights[blu].castShadow = true;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+            if (composer){ composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25)); composer.setSize(window.innerWidth, window.innerHeight); }
+          }
           if (bootSpinWas){ controls.autoRotate = true; var sb9 = document.getElementById('spinBtn'); if (sb9) sb9.textContent = 'Auto-spin: On'; }
         } else { bootFrames = 0; bootTime = 0; } /* still slow: stay light, re-check later */
       }
@@ -6062,7 +6149,7 @@ if (THREE.GLTFLoader){
     else started = true;
     function pump(){
       if (!started) return;
-      var maxActive = softwareGL ? 2 : 3;
+      var maxActive = softwareGL ? 2 : (LITE ? 2 : 3);
       while (active < maxActive && queue.length){
         var job = queue.shift(); active++;
         (function(job){
@@ -6072,7 +6159,78 @@ if (THREE.GLTFLoader){
         })(job);
       }
     }
+    /* ================= LITE MODE: STAGED MODEL LOADING =================
+       High mode loads every GLB swap through the queue above, three at
+       a time, from the first frame — ~147 parses + texture uploads is
+       what kills an integrated GPU. In Lite the loads split in two:
+       · ESSENTIAL (below): the main desk set — desk slab, gaming
+         chair, laptop, desk lamp, headphones, the neon signs and the
+         monitor gear that hangs off the PC set — loads first, through
+         the normal queue.
+       · Everything else (plants, vinyl crate, bean bags, books,
+         kitchen extras, small props…) waits in an idle queue and
+         streams in two at a time only when the browser is idle
+         (requestIdleCallback, setTimeout fallback), so the room is
+         usable immediately and fills in around the user.
+       NOTHING is deleted: every model still arrives in Lite, just
+       later — and its procedural stand-in stays visible until it does.
+       The 10 HEAVIEST GLBs (sizes measured on disk, in bytes) are
+       ALWAYS deferred to the idle queue in Lite — even yolala_pc, the
+       main PC set; its procedural monitor/keyboard/tower stand in
+       until the real set streams in:
+         assets/sf_vinylcrate.glb   7,390,108
+         assets/nx_guitar.glb       4,550,364
+         assets/yolala_pc.glb       4,297,736
+         assets/sf_cabinet.glb      3,319,500
+         assets/sf_ultimaker.glb    3,192,832
+         assets/sf_dishrack.glb     2,758,648
+         assets/sf_raspberrypi.glb  2,734,920
+         assets/sf_backpack.glb     2,357,360
+         assets/sf_breadbox.glb     2,138,668
+         assets/sf_astronaut.glb    1,804,276
+       While Lite is still streaming, the HUD shows the count in
+       #loadProgress ("Loading models... 42/147"). */
+    var LITE_HEAVY = { 'assets/sf_vinylcrate.glb':1, 'assets/nx_guitar.glb':1, 'assets/yolala_pc.glb':1, 'assets/sf_cabinet.glb':1, 'assets/sf_ultimaker.glb':1, 'assets/sf_dishrack.glb':1, 'assets/sf_raspberrypi.glb':1, 'assets/sf_backpack.glb':1, 'assets/sf_breadbox.glb':1, 'assets/sf_astronaut.glb':1 };
+    var LITE_ESSENTIAL = { 'assets/sf_maindesk.glb':1, 'assets/sf_chair.glb':1, 'assets/sf_dell.glb':1, 'assets/sf_lamp.glb':1, 'assets/sf_headphones.glb':1, 'assets/sf_neon.glb':1, 'assets/prop_webcam.glb':1, 'assets/sf_screenbar.glb':1 };
+    var idleQueue = [], idleArmed = false;
+    var liteTotal = 0, liteDone = 0;
+    var lpEl = document.getElementById('loadProgress');
+    function liteProgress(){
+      if (!lpEl) return;
+      if (liteDone >= liteTotal && !idleQueue.length && !queue.length && !active){
+        lpEl.textContent = 'All models loaded (' + liteTotal + ')';
+        setTimeout(function(){ if (lpEl) lpEl.style.opacity = '0'; }, 2600);
+        setTimeout(function(){ if (lpEl) lpEl.hidden = true; }, 3400);
+      } else {
+        lpEl.hidden = false; lpEl.style.opacity = '1';
+        lpEl.textContent = 'Loading models... ' + liteDone + '/' + liteTotal;
+      }
+    }
+    function armIdle(){
+      if (idleArmed || !idleQueue.length) return;
+      idleArmed = true;
+      var step = function(){
+        idleArmed = false;
+        var n = 2; /* two deferred models per idle slot — a stagger, not a flood */
+        while (n-- > 0 && idleQueue.length) queue.push(idleQueue.shift());
+        pump(); liteProgress();
+        if (idleQueue.length) armIdle();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(function(){ step(); }, { timeout: 1500 });
+      else setTimeout(step, 400);
+    }
     gltfLoader.load = function(url, onLoad, onProgress, onError){
+      if (LITE){
+        liteTotal++;
+        var job = { url:url,
+          onLoad: function(g){ liteDone++; if (onLoad) onLoad(g); liteProgress(); },
+          onProgress: onProgress,
+          onError: function(e){ liteDone++; if (onError) onError(e); liteProgress(); } };
+        if (LITE_HEAVY[url] || !LITE_ESSENTIAL[url]){ idleQueue.push(job); armIdle(); }
+        else { queue.push(job); pump(); }
+        liteProgress();
+        return;
+      }
       queue.push({ url:url, onLoad:onLoad, onProgress:onProgress, onError:onError });
       pump();
     };
