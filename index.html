@@ -912,179 +912,40 @@
 </div>
 <script>
 /* Credits data — the room's model list lives here, in the open,
-   instead of inside the model files. [title, licence, author, sketchfab-username?] */
+   instead of inside the model files. [title, licence, author, sketchfab-username?]
+   MODEL TRIM (Dec 2026): this list now names ONLY the models still
+   loaded — the three PC setups and the camera-view focus items (see
+   MODEL_KEEP in the models section). The other ~96 entries were
+   removed with their models; everything else in the room is the
+   plain procedural stand-in it was built with. (The Retro Pack and
+   Office Assets pieces still loaded never had rows here — those
+   packs are credited in the model-section comments.) */
 var MODEL_CREDITS=[
-["Bar Ceiling Light - 2048px²","CC-BY-4.0","Mark Peters"],
-["Venetian blind","CC-BY-SA-4.0","1-3D.com"],
-["Calendar Wall - 3MB","CC-BY-4.0","Mehdi Shahsavan","ahmagh2e"],
-["Ceiling_Fan_LP","CC-BY-4.0","Vitor.GomesPT"],
-["Old coat rack","CC-BY-4.0","Ehnri"],
-["Coiled Keyboard Cable","CC-BY-4.0","lapeche","Emily.Fodden"],
-["Cork Board","CC-BY-4.0","rickmaolly"],
-["Curtain","CC-BY-4.0","milaink"],
-["CC0 - Doormate","CC0","plaggy"],
-["Glass Jar with Marble Lid 2.0","CC-BY-4.0","InGameStudio","ingamestudio"],
-["Pen Holders FREE Low Poly","CC-BY-4.0","LadyLionStudios","LordSamueliSolo"],
-["Hanging Planter","CC-BY-4.0","rwmahr"],
-["Post it notes","CC-BY-4.0","Sousinho","sousinho"],
-["Curtain rod","CC-BY-SA-4.0","1-3D.com"],
-["Filament-Reel-Holder","CC-BY-4.0","Erik","3rik"],
-["Simple String Lights","CC-BY-4.0","TrixtheProtogen","Santrix"],
-["Novotech Track Lighting","CC-BY-4.0","Lu.ru"],
-["Wall lamp","CC-BY-4.0","Whostea"],
 ["Logitech Webcam","CC-BY-4.0","Qoodrat","qoodrat"],
 ["Whiteboard","CC-BY-4.0","tboiston"],
 ["Dusty Old Bookshelf (FREE)","Sketchfab Standard","Brandon Westlake","dr.badass2142"],
 ["Gaming Chair [FREE DOWNLOAD]","CC-BY-4.0","Karlos","Karldashian"],
 ["Dell XPS 13 Plus (Open)","CC-BY-4.0","T3D3"],
 ["Computer Desk","CC-BY-4.0","felixawani"],
-["Fancy Picture Frame","CC-BY-4.0","Jamie McFarlane","jamiemcfarlane"],
 ["Headphones Free Model by Oscar Creative","CC-BY-4.0","OSCAR CREATIVO","oscar_creativo"],
 ["Table Lamp 01","CC-BY-4.0","Nick Havas","nickhavas"],
 ["Leather armchair/ Coffee table/ Floorlamp","CC-BY-4.0","YJ_"],
 ["Desk (veneer)","CC-BY-4.0","Casper","cie"],
 ["Microwave Oven","CC-BY-4.0","MustafaYerebasmaz"],
-["Monstera Deliciosa Potted Mid-Century plant","CC-BY-4.0","Giora","ChubbyPanda"],
 ["Coffee Mug (School Project)","CC-BY-4.0","Ole Gunnar Isager","FrenchBaguette"],
 ["Neon Signs","CC-BY-4.0","Shalmon","nashalanandas"],
 ["Monitor","CC-BY-4.0","portgl16"],
-["Printer- Low Poly","CC-BY-4.0","CG Buzz"],
-["Record Player","CC-BY-4.0","Connor Wassall"],
-["Low-Poly PSX Style Vintage Rugs Pack","CC-BY-4.0","Icevanilla","vanillao03"],
 ["Modern Sofa","CC-BY-4.0","3dimentionalben"],
 ["Standing Desk","CC-BY-4.0","Ryan_Nein"],
 ["Ultimaker 2 - Aluminium","CC-BY-4.0","Stichting Consortium Beroepsonderwijs"],
-["Electric Guitar","CC-BY-4.0","Flow Studio"],
-["Skateboard","CC-BY-4.0","Ren","IrenaSantoso"],
-["VR Headset Free Model","CC-BY-4.0","Vitamin","btrseller"],
-["3D Yoga Ball","CC-BY-4.0","qioubee"],
-["Sound Tower Trevi XT 108 BT","CC-BY-4.0","Juan Carlos","grove4069"],
-["Toaster","CC-BY-4.0","Artem P","temp0.crazy"],
-["Robot vacuum cleaner low poly","CC-BY-4.0","Moryak","_moryak_"],
-["sneakers","CC-BY-4.0","abazibiz"],
-["Scan of Vinyl records in box crate","CC-BY-4.0","Ellipsoid"],
-["Small Black Backpack","CC-BY-4.0","Jungle Jim"],
-["Modern Wifi Router","CC-BY-4.0","Dominik Biały","crazyyuan"],
-["Astronaut by Jungle Jim","CC-BY-4.0","Jungle Jim"],
-["Raspberry Pi 3","CC-BY-4.0","JoSaCo","josaco"],
-["Plastic Bookend","CC-BY-4.0","seiippai"],
-["Bread Box","CC-BY-4.0","Melon Polygons"],
-["Simple Dishrack","CC-BY-4.0","Blender3D"],
 ["Gaming Desktop PC","CC-BY-4.0","Yolala3D","Yolala3d"],
 /* NOTE on the Screenbar credit: the download brief named 'Virtuon',
    but the downloaded file's own embedded metadata (asset author +
    Sketchfab source URL, read before the extras were stripped) names
    Anthony.Ackermans — the credit follows the file itself. */
 ["BenQ Screenbar Halo","CC-BY-4.0","Anthony.Ackermans","Anthony.Ackermans"],
-["Office storage filing cabinet","CC-BY-4.0","Chenchanchong","Chenchanchong"],
-["Blanket and Pillows - Low Poly","CC-BY-4.0","Antipov Alexsander","antipovsoft"],
-["Soap dispenser","CC-BY-4.0","KaramellGlass","KaramellGlass"],
-["Wine Crate","CC-BY-4.0","Sophie","Sofi_EX"],
-["Vernier Caliper","CC-BY-4.0","nia_gamesty","nia_gamesty"],
-["Glue Bottle","CC-BY-4.0","stfuaahil","stfuaahil"],
 ["Single spiral notepad","CC-BY-4.0","Sousinho","sousinho"],
-["Tapa_esctritorio_pasacables","CC-BY-4.0","TrideonForjado3D","TrideonForjado3D"],
-/* NOTE on the name plate credit: the download brief named
-   'AZRAEL3D', but the downloaded file's own embedded metadata —
-   read verbatim from the original GLB's asset.extras before they
-   were stripped — says: author "RadioactiveAG
-   (https://sketchfab.com/RadioactiveAG)", license "CC-BY-4.0",
-   source "https://sketchfab.com/3d-models/business-ceo-desktop-
-   name-plate-75a6236b9b124277aff9c1d62f2c01c2". The credit
-   follows the file itself, same as the Screenbar credit above
-   (whose brief-supplied author was likewise wrong). */
-["BUSINESS CEO DESKTOP NAME PLATE","CC-BY-4.0","RadioactiveAG","RadioactiveAG"],
-["Flower Vase 3D Printable Model","CC-BY-4.0","nawabzadajaved","nawabzadajaved"],
-["CC0 - Sponge 3","CC0","plaggy","plaggy"],
-/* NOTE on the towel credit: the brief named the author by their
-   Sketchfab username 'juhyt80'; the file's own metadata gives the
-   display name Nicothin — the credit shows the file's name and
-   links the file's username. */
-["Folded Towel","CC-BY-4.0","Nicothin","juhyt80"],
-["Hanging Towel","CC-BY-4.0","aprilpolubiec","aprilpolubiec"],
-["Electric kettle Low_poly Triangulate","CC-BY-4.0","KimKrylatov","KimKrylatov"],
-["Coffee Maker Low Poly","CC-BY-4.0","Dami3d","Dami3d"],
-["Bowl of fruit","CC-BY-4.0","Cassis","Alvivex"],
-["Simple Cutting Board (Kitchen Collection)","CC-BY-4.0","PrimaVodka","Bastian.Hyldahl"],
-["Retro Desk Fan","CC-BY-4.0","YJ_","YJ_"],
-["Succulent plant","CC-BY-4.0","Zlat","goldie"],
-["Bottle","CC-BY-4.0","zephyrin","zephyrin"],
-["Bar stool","CC-BY-4.0","Jampre","jampre"],
-/* NOTE on the book bunch credit: the download brief named 'Nat',
-   but the downloaded file's own embedded metadata (asset author +
-   Sketchfab source URL, read before the extras were stripped)
-   names StaticBuffering — the credit follows the file itself,
-   same as the Screenbar and name-plate credits above. */
-["Low Poly Book Bunch","CC-BY-4.0","StaticBuffering","StaticBuffering"],
-["Xbox 360 Controller - Low Poly - Black","CC-BY-4.0","Billy Jackman","billyjackman3d"],
-["BeanBag","CC-BY-4.0","MacDrawz","MacDrawz"],
-["simple umbrellas and a classic umbrella stand","CC-BY-4.0","lupas","ivan.anton.albarracin"],
-/* NOTE on the calendar credit: the brief named the author
-   'Produk Cerdas', but the file's own embedded metadata names
-   shevafleesinz — the credit follows the file itself. */
-["Low-Poly 3D Small Calendar","CC-BY-4.0","shevafleesinz","shevafleesinz"],
-["Sci-Fi Based Server Racks","CC-BY-4.0","Inditrion Dradnon","dradnon"],
-["Clock","CC-BY-4.0","Yameez","Yameez"],
-["pendant lamp","CC-BY-4.0","ej-architecture","ej-architecture"],
-/* the arc lamp arrived as a zip whose GLB was rebuilt by an
-   offline tool and carries no embedded metadata at all — this
-   credit follows the download brief instead of the file. */
-["Floor Lamp 3 Color CCT Arc Gold","CC-BY-4.0","CEOHive"],
-["Modern Tripod Floor Lamp","CC-BY-4.0","byegdesign","byegdesign"],
-["Kitchen Knives Block","CC-BY-4.0","Will Adams","WillAdams"],
-/* NOTE on the paper-towel credit: the download brief named
-   'Alireza Fatemi', but the downloaded file's own embedded
-   metadata (asset author + source URL, read before the extras
-   were stripped) names dark68sea — the credit follows the file
-   itself, same as the Screenbar / name-plate / calendar credits
-   above. */
-["PaperTowel Holder","CC-BY-4.0","dark68sea","dark68sea"],
-["Bottle of soap","CC-BY-4.0","parallAXE.blend","DOOMir"],
-["Plate","CC-BY-4.0","Black Snow","BlackSnow02"],
-["Glass jar","CC-BY-4.0","pranavchavan0937","pranavchavan0937"],
-["Cereal Box","CC-BY-4.0","Owlish Media","nataliekirk"],
-["TV Remote","CC-BY-4.0","Vijaysarathi","vjprojects2020"],
-["DJ MIXERS ⭐","CC-BY-4.0","Maxime GUINARD","maximeguinard"],
-/* NOTE on the two plaggy credits below: both files' embedded
-   license field reads CC-BY-4.0, but the models themselves are
-   titled CC0 and listed as CC0 by their author — credited CC0,
-   same as the doormat and sponge credits above. */
-["CC0 - Cardboard Box Closed","CC0","plaggy","plaggy"],
-/* NOTE on the basket credit: the download brief named
-   'FunWithBlender', but the file's own embedded metadata names
-   HolmHansen (profile HolmH) — the credit follows the file. */
-["Woven basket low poly","CC-BY-4.0","HolmHansen","HolmH"],
-["Simple Baseball Cap","CC-BY-4.0","Rauschkugel","rauschkugel"],
-["Cookbook 3D Model","CC-BY-4.0","roxyspring","roxyspring"],
-["Power strip extension lead","CC-BY-4.0","Sousinho","sousinho"],
-["CC0 - Pencil Holder","CC0","plaggy","plaggy"],
-["3D Benchy Boat Free","CC-BY-4.0","Henjo","Henjo"],
-["Arduino Breadboard - Low poly","CC-BY-4.0","Matys","Matysino"],
-["Keyboard","CC-BY-4.0","thetobzheukaeufer","thetobzheukaeufer"],
-["slippers","CC-BY-4.0","kamiaraskaridesign","kamiaraskaridesign"],
-["Wii Balance Board","CC-BY-4.0","elephantsarecool","elephantsarecool"],
-["Lays Chips","CC-BY-4.0","austeja","austeja"],
-["Tin Can","CC-BY-4.0","JrMadMan","JrMadMan"],
-/* NOTE on the plastic box credit: the search listing showed the
-   uploader as 'consul92', but the file's own embedded metadata
-   names the author LazyRedPanda on the consul92 profile — the
-   credit follows the file itself, same as the Screenbar /
-   name-plate / calendar credits above. */
-["Plastic Box","CC-BY-4.0","LazyRedPanda","consul92"],
-["PS5 Game Console 3DModel PBR 4K","CC-BY-4.0","Codes","codes2098"],
-/* NOTE on the crumpled paper credit: the file is a bare Blender
-   export with no embedded metadata at all — this credit follows
-   the download brief instead of the file, same as the arc lamp
-   credit above. */
-["Crumpled Paper","CC-BY-4.0","osamamon"],
-["Paper Stack","CC-BY-4.0","Vivify Productions","vivifyproductions.co"],
-["Simple smoke detector","CC-BY-4.0","Sousinho","sousinho"],
-/* NOTE on the vent credit: the file is a bare Blender export
-   with no embedded metadata at all — this credit follows the
-   download brief instead of the file, same as the arc lamp and
-   crumpled paper credits above. */
-["Low Poly AC Ceiling Vent","CC-BY-4.0","Atharv","Atharv_models"],
-["LED Hexagon","CC-BY-4.0","B1battledroid98","B1battledroid98"]
+["Keyboard","CC-BY-4.0","thetobzheukaeufer","thetobzheukaeufer"]
 ];
 (function(){
   var panel = document.getElementById('credits');
@@ -6167,30 +6028,26 @@ if (THREE.GLTFLoader){
          chair, laptop, desk lamp, headphones, the neon signs and the
          monitor gear that hangs off the PC set — loads first, through
          the normal queue.
-       · Everything else (plants, vinyl crate, bean bags, books,
-         kitchen extras, small props…) waits in an idle queue and
-         streams in two at a time only when the browser is idle
-         (requestIdleCallback, setTimeout fallback), so the room is
-         usable immediately and fills in around the user.
-       NOTHING is deleted: every model still arrives in Lite, just
-       later — and its procedural stand-in stays visible until it does.
-       The 10 HEAVIEST GLBs (sizes measured on disk, in bytes) are
+       · Everything else that still loads (the lounge set, the
+         bookshelf, the 3D printer, the kitchen's two headline
+         appliances…) waits in an idle queue and streams in two at
+         a time only when the browser is idle (requestIdleCallback,
+         setTimeout fallback), so the room is usable immediately
+         and fills in around the user.
+       The HEAVIEST kept GLBs (sizes measured on disk, in bytes) are
        ALWAYS deferred to the idle queue in Lite — even yolala_pc, the
        main PC set; its procedural monitor/keyboard/tower stand in
        until the real set streams in:
-         assets/sf_vinylcrate.glb   7,390,108
-         assets/nx_guitar.glb       4,550,364
          assets/yolala_pc.glb       4,297,736
-         assets/sf_cabinet.glb      3,319,500
          assets/sf_ultimaker.glb    3,192,832
-         assets/sf_dishrack.glb     2,758,648
-         assets/sf_raspberrypi.glb  2,734,920
-         assets/sf_backpack.glb     2,357,360
-         assets/sf_breadbox.glb     2,138,668
-         assets/sf_astronaut.glb    1,804,276
+         assets/sf_headphones.glb   1,691,768
+         assets/sf_neon.glb         1,555,720
+         assets/sf_chair.glb        1,400,420
+         assets/sf_sofa.glb         1,357,332
+         assets/prop_mic.glb        1,102,404
        While Lite is still streaming, the HUD shows the count in
-       #loadProgress ("Loading models... 42/147"). */
-    var LITE_HEAVY = { 'assets/sf_vinylcrate.glb':1, 'assets/nx_guitar.glb':1, 'assets/yolala_pc.glb':1, 'assets/sf_cabinet.glb':1, 'assets/sf_ultimaker.glb':1, 'assets/sf_dishrack.glb':1, 'assets/sf_raspberrypi.glb':1, 'assets/sf_backpack.glb':1, 'assets/sf_breadbox.glb':1, 'assets/sf_astronaut.glb':1 };
+       #loadProgress ("Loading models... 12/30"). */
+    var LITE_HEAVY = { 'assets/yolala_pc.glb':1, 'assets/sf_ultimaker.glb':1, 'assets/sf_headphones.glb':1, 'assets/sf_neon.glb':1, 'assets/sf_chair.glb':1, 'assets/sf_sofa.glb':1, 'assets/prop_mic.glb':1 };
     var LITE_ESSENTIAL = { 'assets/sf_maindesk.glb':1, 'assets/sf_chair.glb':1, 'assets/sf_dell.glb':1, 'assets/sf_lamp.glb':1, 'assets/sf_headphones.glb':1, 'assets/sf_neon.glb':1, 'assets/prop_webcam.glb':1, 'assets/sf_screenbar.glb':1 };
     var idleQueue = [], idleArmed = false;
     var liteTotal = 0, liteDone = 0;
@@ -6219,7 +6076,47 @@ if (THREE.GLTFLoader){
       if (window.requestIdleCallback) window.requestIdleCallback(function(){ step(); }, { timeout: 1500 });
       else setTimeout(step, 400);
     }
+    /* ================= MODEL TRIM (Dec 2026, user order) =================
+       The room still hung on a Core i5 laptop even in Lite: 146 GLBs
+       (~89 MB) is simply too much geometry + texture for an integrated
+       GPU, however politely they are staged. New rule, which OVERRIDES
+       the old "every item gets a real model" standing order: a GLB is
+       loaded ONLY for (1) the three PCs that open and the gear around
+       them, and (2) the focus item of each camera-button view. The
+       28 files below are the whole list — every other load call in
+       this section returns at once, the file is never fetched, and
+       the item keeps the plain procedural stand-in it was built with
+       (the swap helpers only ever removed that stand-in inside their
+       onLoad, which now never fires). Kept, by view:
+         Desk Setup / Open PC (Win7): yolala_pc (monitor, keyboard,
+           mouse, speakers, tower), sf_maindesk, sf_chair, prop_mic,
+           prop_webcam, sf_screenbar, sf_headphones, sf_lamp, sf_mug
+         Laptop & Code: sf_dell (sits on the main desk)
+         Second Desk / Linux PC: rp_pcset, sf_desk, rp_chair,
+           rp_lamp, rp_mug1
+         Standing Desk / Dashboard: sf_standingdesk, sf_portrait,
+           r2_keyboard, of_lamp, sf_spiralnotepad
+         Lounge: sf_sofa, sf_lounge_set · Bookshelf: sf_bookshelf
+         Kitchen + Fridge: fridge, sf_microwave · Neon Sign: sf_neon
+         Whiteboard: prop_whiteboard · 3D Printer: sf_ultimaker
+       Kept total: 22,120,907 bytes of 89,101,616 — a 75% cut, and
+       28 files instead of 146. The Credits panel lists exactly
+       these models, nothing else. */
+    var MODEL_KEEP = {
+      'assets/yolala_pc.glb':1, 'assets/sf_maindesk.glb':1, 'assets/sf_chair.glb':1,
+      'assets/sf_dell.glb':1, 'assets/sf_lamp.glb':1, 'assets/sf_headphones.glb':1,
+      'assets/sf_mug.glb':1, 'assets/prop_webcam.glb':1, 'assets/sf_screenbar.glb':1,
+      'assets/prop_mic.glb':1, 'assets/sf_neon.glb':1,
+      'assets/rp_pcset.glb':1, 'assets/sf_desk.glb':1, 'assets/rp_chair.glb':1,
+      'assets/rp_lamp.glb':1, 'assets/rp_mug1.glb':1,
+      'assets/sf_standingdesk.glb':1, 'assets/sf_portrait.glb':1, 'assets/r2_keyboard.glb':1,
+      'assets/of_lamp.glb':1, 'assets/sf_spiralnotepad.glb':1,
+      'assets/sf_sofa.glb':1, 'assets/sf_lounge_set.glb':1, 'assets/sf_bookshelf.glb':1,
+      'assets/fridge.glb':1, 'assets/sf_microwave.glb':1,
+      'assets/prop_whiteboard.glb':1, 'assets/sf_ultimaker.glb':1
+    };
     gltfLoader.load = function(url, onLoad, onProgress, onError){
+      if (!MODEL_KEEP[url]) return; /* trimmed: never fetched, procedural stand-in stays */
       if (LITE){
         liteTotal++;
         var job = { url:url,
